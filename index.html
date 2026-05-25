@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>मोहित भाई 6200 - HD वीडियो डाउनलोडर</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6115124766631318" crossorigin="anonymous"></script>
+    <script>
+        window.adsbygoogle = window.adsbygoogle || [];
+        var adBreak = window.adBreak = function(o) { adsbygoogle.push(o); }
+    </script>
+
+    <style>
+        body { background: #0f172a; font-family: 'sans-serif'; }
+        .main-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="text-white min-h-screen flex flex-col items-center justify-center p-6">
+
+    <div class="main-card w-full max-w-xl p-8 rounded-3xl shadow-2xl border border-gray-700">
+        <h1 class="text-3xl font-bold text-center text-blue-400 mb-2">मोहित भाई 6200</h1>
+        <p class="text-center text-gray-400 mb-8">Pinterest वीडियो लिंक पेस्ट करें और HD में डाउनलोड करें</p>
+
+        <div class="space-y-4">
+            <input type="text" id="videoUrl" 
+                class="w-full p-4 bg-gray-900 border-2 border-gray-600 rounded-xl focus:border-blue-500 outline-none transition-all text-white" 
+                placeholder="https://pin.it/xxxxxx">
+
+            <button onclick="triggerAdBeforeFetch()" id="processBtn" 
+                class="w-full bg-blue-600 hover:bg-blue-700 py-4 rounded-xl font-bold text-xl flex items-center justify-center gap-2 transition-all active:scale-95">
+                <i class="fas fa-link"></i> लिंक प्रोसेस करें
+            </button>
+        </div>
+
+        <div id="loader" class="hidden mt-8 text-center">
+            <div class="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+            <p>वीडियो ढूँढा जा रहा है...</p>
+        </div>
+
+        <div id="result" class="hidden mt-8 p-4 bg-gray-800 rounded-2xl border border-gray-700">
+            <p class="text-green-400 font-medium mb-4 text-center">वीडियो मिल गया!</p>
+            <a id="downloadLink" href="#" target="_blank"
+                class="w-full bg-green-600 hover:bg-green-700 py-3 rounded-lg font-bold flex items-center justify-center gap-2 transition-all">
+                <i class="fas fa-download"></i> अल्ट्रा HD डाउनलोड करें
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // 2. विज्ञापन दिखाने का फंक्शन (AdMob Interstitial Ad)
+        function triggerAdBeforeFetch() {
+            const url = document.getElementById('videoUrl').value;
+            if (!url) {
+                alert("मोहित भाई, लिंक तो डालिए!");
+                return;
+            }
+
+            // विज्ञापन को ट्रिगर किया जा रहा है
+            adBreak({
+                type: 'interstitial',
+                name: 'Download_Btn_Ad',
+                beforeAd: () => { console.log('Ad show hone wala hai'); },
+                afterAd: () => { fetchVideo(); }, // विज्ञापन खत्म होने के बाद असली वीडियो डाउनलोड शुरू होगा
+                adBreakDone: () => { fetchVideo(); } // अगर विज्ञापन लोड न हो, तब भी वीडियो डाउनलोड शुरू हो जाए
+            });
+        }
+
+        // 3. असली वीडियो डाउनलोडर लॉजिक
+        async function fetchVideo() {
+            const url = document.getElementById('videoUrl').value;
+            const btn = document.getElementById('processBtn');
+            const loader = document.getElementById('loader');
+            const result = document.getElementById('result');
+            const downloadLink = document.getElementById('downloadLink');
+
+            btn.disabled = true;
+            loader.classList.remove('hidden');
+            result.classList.add('hidden');
+
+            try {
+                const response = await fetch(`https://api.punny.repl.co/pinterest?url=${encodeURIComponent(url)}`);
+                const data = await response.json();
+
+                if (data.url) {
+                    downloadLink.href = data.url;
+                    result.classList.remove('hidden');
+                } else {
+                    alert("इस लिंक से वीडियो नहीं मिल पाया। कृपया लिंक चेक करें।");
+                }
+            } catch (error) {
+                alert("वीडियो प्रोसेसिंग में कुछ समय लग रहा है, कृपया फिर से कोशिश करें।");
+                console.error(error);
+            } finally {
+                loader.classList.add('hidden');
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
